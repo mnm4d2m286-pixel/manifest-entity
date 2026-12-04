@@ -51,15 +51,18 @@ function playEntrySound(){
     const source=ctx.createBufferSource();source.buffer=buf;const filter=ctx.createBiquadFilter();filter.type='bandpass';filter.frequency.value=frequency;filter.Q.value=q;const gain=ctx.createGain();gain.gain.value=volume;source.connect(filter);filter.connect(gain);gain.connect(master);source.start(at);
    }
    noise(t,.48,460,.65,.095,.19);noise(t+.06,.38,1450,.7,.035,.13);
-   [0.52,1.24,1.98,2.74].forEach((offset,i)=>{
-    const a=t+offset,v=[.25,.22,.17,.12][i];
-    // Leather dress shoe: firm heel strike, short hard-floor click, softer toe contact.
-    noise(a,.16,220,1.15,v*.85,.035);noise(a+.004,.085,2450,.85,v*.80,.014);
-    noise(a+.012,.11,1150,1.1,v*.46,.024);
-    noise(a+.095,.12,420,.85,v*.22,.036);noise(a+.098,.075,1550,.9,v*.24,.017);
-    noise(a+.043,.22,820,.65,v*.085,.075);
+   [0.58,1.49,2.47,3.38].forEach((offset,i)=>{
+    const a=t+offset,v=[.25,.23,.19,.15][i];
+    // One consolidated leather shoe contact per step, without a separate toe click.
+    noise(a,.19,240,.9,v*.95,.052);
+    noise(a,.11,1120,.72,v*.52,.028);
+    noise(a,.075,2100,.65,v*.22,.018);
+    const echo=ctx.createOscillator(),g=ctx.createGain();
+    echo.frequency.setValueAtTime(105,a);echo.frequency.exponentialRampToValueAtTime(65,a+.095);
+    g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(v*.12,a+.009);g.gain.exponentialRampToValueAtTime(.0001,a+.14);
+    echo.connect(g);g.connect(master);echo.start(a);echo.stop(a+.15);
    });
-   setTimeout(()=>ctx.close().catch(()=>{}),3500);
+   setTimeout(()=>ctx.close().catch(()=>{}),4200);
   }).catch(()=>ctx.close().catch(()=>{}));
  }catch(e){/* Audio is optional; entry remains available. */}
 }
